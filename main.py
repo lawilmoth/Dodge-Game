@@ -1,55 +1,82 @@
 import pygame
 import math
+import random
 from player import Player
-
-pygame.init()
-
-WIDTH = 600
-HEIGHT = 400
-CLOCK_SPEED = 60 # FPS
-
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Dodge!")
-
-running = True
-
-player = Player()
-clock = pygame.time.Clock()
-
-while running:
-    clock.tick(60)
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_LEFT:
-                player.moving_left = True
-            if event.key == pygame.K_RIGHT:
-                player.moving_right = True
-            if event.key == pygame.K_UP:
-                player.moving_up = True
-            if event.key == pygame.K_DOWN:
-                player.moving_down = True
-                
-        if event.type == pygame.KEYUP:
-            if event.key == pygame.K_LEFT:
-                player.moving_left = False
-            if event.key == pygame.K_RIGHT:
-                player.moving_right = False
-            if event.key == pygame.K_UP:
-                player.moving_up = False
-            if event.key == pygame.K_DOWN:
-                player.moving_down = False
-                
-    player.update()
-    screen.fill((0,0,0))
-    
-    pygame.draw.rect(screen, (0, 255, 0), player.rect)
+from enemy import Creep
+from audio_manager import AudioManager
 
 
-    #Draws the screen
-    pygame.display.flip()
+class Game:
+    def __init__(self):
+        
+        pygame.init()
+        pygame.display.set_caption("Dodge!")
+
+        self.audio_manager = AudioManager()
+
+        self.WIDTH = 600
+        self.HEIGHT = 400
+        self.CLOCK_SPEED = 60 # FPS
+
+        self.screen = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
+
+        self.running = True
+
+        self.player = Player()
+        self.enemies = pygame.sprite.Group()
+        self.clock = pygame.time.Clock()
+
+        self.points = 0
 
 
-pygame.quit()
+    def run(self):
+        while self.running:  
+            self.clock.tick(60)
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.running = False
+
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_LEFT:
+                        self.player.moving_left = True
+                    if event.key == pygame.K_RIGHT:
+                        self.player.moving_right = True
+                    if event.key == pygame.K_UP:
+                        self.player.moving_up = True
+                    if event.key == pygame.K_DOWN:
+                        self.player.moving_down = True
+                        
+                if event.type == pygame.KEYUP:
+                    if event.key == pygame.K_LEFT:
+                        self.player.moving_left = False
+                    if event.key == pygame.K_RIGHT:
+                        self.player.moving_right = False
+                    if event.key == pygame.K_UP:
+                        self.player.moving_up = False
+                    if event.key == pygame.K_DOWN:
+                        self.player.moving_down = False
+
+
+            if random.random() < .01:
+                #Enemy Spawn
+                creep = Creep() # Creates a creep object
+                self.enemies.add(creep) # adds the creep to the enemies group
+                print(len(self.enemies))
+
+            self.player.update()
+            self.enemies.update(self)
+            self.screen.fill((0,0,0))
+            
+            pygame.draw.rect(self.screen, (0, 255, 0), self.player.rect)
+            self.enemies.draw(self.screen)
+
+            #Draws the screen
+            pygame.display.flip()
+
+
+        pygame.quit()
+
+
+if __name__ == "__main__":
+    game = Game()
+    game.run()
