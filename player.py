@@ -4,8 +4,9 @@ import math
 WIDTH = 600
 HEIGHT = 400
 
-class Player:
+class Player(pygame.sprite.Sprite):
     def __init__(self):
+        super().__init__()
         self.PLAYER_SPAWN_X = 300
         self.PLAYER_SPAWN_Y = 300
         self.PLAYER_SPEED = 5

@@ -4,6 +4,8 @@ import random
 from player import Player
 from enemy import Creep
 from audio_manager import AudioManager
+from text import Text
+import time
 
 
 class Game:
@@ -23,15 +25,32 @@ class Game:
         self.running = True
 
         self.player = Player()
+        self.player_group = pygame.sprite.GroupSingle(self.player)
         self.enemies = pygame.sprite.Group()
         self.clock = pygame.time.Clock()
 
         self.points = 0
+        self.level = 1
+
+        self.font = pygame.font.Font(None, 36)
+        self.score_text = Text("Score: 0", self.font, "green", (0,0))
 
 
     def run(self):
         while self.running:  
             self.clock.tick(60)
+            
+            collisions = pygame.sprite.spritecollide(
+                self.player,
+                self.enemies, 
+                dokill= False
+            )
+
+            if collisions:
+                self.audio_manager.dead.play()
+                time.sleep(1)
+                self.reset()
+
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
@@ -70,11 +89,26 @@ class Game:
             pygame.draw.rect(self.screen, (0, 255, 0), self.player.rect)
             self.enemies.draw(self.screen)
 
+            self.score_text.draw(self.screen)
             #Draws the screen
             pygame.display.flip()
 
 
         pygame.quit()
+
+
+    def reset(self):
+        
+        self.points = 0
+        self.level = 1
+        self.player.kill()
+        self.player = Player()
+        self.player_group = pygame.sprite.GroupSingle(self.player)
+        self.score_text.set_text("Score: 0")
+        self.enemies.empty()
+
+
+
 
 
 if __name__ == "__main__":

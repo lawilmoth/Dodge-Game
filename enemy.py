@@ -70,5 +70,5 @@ class Creep(pygame.sprite.Sprite):
     def die(self, game:Game):
         self.kill()
         game.points += 1
-        print(f"Points: {game.points}")
+        game.score_text.set_text(f"Score: {game.points}")
         game.audio_manager.point.play()
